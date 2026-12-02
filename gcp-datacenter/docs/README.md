@@ -148,6 +148,11 @@ Detalle de las capas de prueba: [tests/README.md](../tests/README.md).
 - [Destruir dev](runbooks/destroy-dev.md)
 - [Responder a un issue de drift](runbooks/drift-response.md)
 
+## Cierre de la entrega
+
+- [Criterios de aceptación y metas medibles](registro/criterios-aceptacion.md)
+- [Costo mensual estimado de prod](costos.md)
+
 ## Decisiones
 
 - [ADR 0001: alcance de la entrega](adr/0001-alcance-entrega.md)

@@ -80,6 +80,8 @@ módulo. Requiere Terraform 1.17.2.
 - [Contrato de etapas y convenciones](gcp-datacenter/docs/CONTRATO.md)
 - [Guía de operación](gcp-datacenter/docs/README.md)
 - [Pruebas](gcp-datacenter/tests/README.md)
+- [Criterios de aceptación y metas medibles](gcp-datacenter/docs/registro/criterios-aceptacion.md)
+- [Costo mensual estimado de prod](gcp-datacenter/docs/costos.md)
 - [Runbooks](gcp-datacenter/docs/runbooks/)
 - [ADR](gcp-datacenter/docs/adr/)
 - Diagramas: [arquitectura](gcp-datacenter/docs/diagrams/arquitectura.md),
