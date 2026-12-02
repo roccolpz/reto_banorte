@@ -105,6 +105,10 @@ resource "google_service_networking_connection" "psa" {
   network                 = google_compute_network.this.id
   service                 = "servicenetworking.googleapis.com"
   reserved_peering_ranges = [google_compute_global_address.psa[0].name]
+
+  # Tras borrar Cloud SQL, GCP retiene la conexión un tiempo y el destroy falla ("Producer services ... are still
+  # using this connection"). ABANDON solo la quita del estado, y el peering se borra con la VPC.
+  deletion_policy = "ABANDON"
 }
 
 resource "google_dns_managed_zone" "private" {
