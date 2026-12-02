@@ -59,15 +59,23 @@ resource "google_project_service_identity" "sql" {
   service  = "sqladmin.googleapis.com"
 }
 
+# El email del agente se arma con el número del proyecto: el de google_project_service_identity no se conoce hasta
+# el apply y el for_each del módulo kms lo necesita en el plan.
+data "google_project" "this" {
+  project_id = var.project_id
+}
+
 module "kms" {
   source       = "../../../modules/kms"
   project_id   = var.project_id
   location     = var.region
   keyring_name = "tt-sql-${var.suffix}"
   keys = {
-    sql = { encrypter_decrypters = ["serviceAccount:${google_project_service_identity.sql.email}"] }
+    sql = { encrypter_decrypters = ["serviceAccount:service-${data.google_project.this.number}@gcp-sa-cloud-sql.iam.gserviceaccount.com"] }
   }
   labels = local.labels
+
+  depends_on = [google_project_service_identity.sql]
 }
 
 module "cloud_sql" {
