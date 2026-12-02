@@ -18,7 +18,7 @@ Evidencia: los registros de esta carpeta, los ADR y los runbooks. Los números d
 | C5 | Una VM en prod alcanza un host on-premises por IP privada y resuelve su DNS | Cumplido | [despliegue-2026-11-25.md L48-L61](despliegue-2026-11-25.md#L48): `tests/e2e/connectivity.sh` con ping, HTTP y DNS `app.corp.acme.internal` en OK | El on-prem es una VPC simulada ([ADR 0005-e](../adr/0005-e-onprem-simulado-ha-vpn.md)), no un sitio físico |
 | C6 | Security Command Center no muestra hallazgos críticos ni altos | Parcial | [scc-2026-11-24.md L35-L51](scc-2026-11-24.md#L35): 0 críticos y 9 altos (`GKE_SECURITY_BULLETIN`, `PATCH_UNAVAILABLE`), riesgo aceptado y documentado | La especificación pide cero altos. El 2026-12-02 hay 0 críticos y 12 altos activos, todos `GKE_SECURITY_BULLETIN` sin parche de Google. El auto-upgrade del canal `REGULAR` los cierra cuando exista el parche. Los documentos del equipo lo describen como "críticos o altos (o documentados)" ([scc L3](scc-2026-11-24.md#L3), [ADR 0001 L32](../adr/0001-alcance-entrega.md#L32)) |
 | C7 | El simulacro de DR restaura Cloud SQL y una carga de GKE en us-east4 dentro del RTO | Cumplido | [simulacro-dr-2026-11-25.md L6-L37](simulacro-dr-2026-11-25.md#L6): promoción de Cloud SQL en 57 s, pod `hello` en `us-east4-a`, RTO de reloj 39 min (meta 4 h) | La "carga" fue una aplicación de ejemplo. La base se recreó después y se perdieron sus datos de demostración ([L49-L74](simulacro-dr-2026-11-25.md#L49)) |
-| C8 | Cada módulo tiene README, ejemplo funcional y al menos una prueba automatizada | Cumplido | Los 16 módulos de [`modules/`](../../modules/) tienen `README.md`, `examples/` y `tests/*.tftest.hcl`; el job `module-tests` de `ci.yml` corre `terraform test` en cada PR ([tests/README.md L8-L13](../../tests/README.md#L8)) | El ejemplo se valida con `init` y `validate` ([validate-all.sh](../../scripts/validate-all.sh)), no se aplica. La integración real está en [Terratest](#p1-terratest-nocturno) y está pendiente |
+| C8 | Cada módulo tiene README, ejemplo funcional y al menos una prueba automatizada | Cumplido | Los 16 módulos de [`modules/`](../../modules/) tienen `README.md`, `examples/` y `tests/*.tftest.hcl`; el job `module-tests` de `ci.yml` corre `terraform test` en cada PR ([tests/README.md L8-L13](../../tests/README.md#L8)) | El ejemplo se valida con `init` y `validate` ([validate-all.sh](../../scripts/validate-all.sh)), no se aplica. La integración real está en [Terratest](#p1-terratest-nocturno): 11 de 12 pruebas pasan en GCP |
 
 ## Metas medibles
 
@@ -35,11 +35,11 @@ Evidencia: los registros de esta carpeta, los ADR y los runbooks. Los números d
 
 | Prueba | Estado | Evidencia | Brecha |
 |---|---|---|---|
-| Integración con Terratest, nocturna y antes de cada versión | Pendiente | [terratest.yml](../../../.github/workflows/terratest.yml) programado a las 06:00 UTC; el job `terratest-compile` de `ci.yml` solo compila las pruebas y valida los fixtures ([terratest.md L8](../runbooks/terratest.md#L8)) | No hay ejecución registrada. Hay 12 funciones `Test*` para 16 módulos: faltan `backup-dr`, `cloud-run`, `load-balancer` y `memorystore` (agregados después, [ADR 0023](../adr/0023-servicios-faltantes-y-desviaciones.md)). Ver [Terratest](#p1-terratest-nocturno) |
+| Integración con Terratest, nocturna y antes de cada versión | Parcial | [terratest.yml](../../../.github/workflows/terratest.yml) programado a las 06:00 UTC. Corridas manuales [46819750304](https://github.com/roccolpz/reto_banorte/actions/runs/46819750304) (10 de 11) y [46824533220](https://github.com/roccolpz/reto_banorte/actions/runs/46824533220) (`TestCloudSQL` tras el PR #27): 11 de 12 pruebas pasan | `TestProjectFactory` no se corrió: la cuenta de facturación admite 5 proyectos ligados. No hay corrida programada registrada. Hay 12 funciones `Test*` para 16 módulos: faltan `backup-dr`, `cloud-run`, `load-balancer` y `memorystore` (agregados después, [ADR 0023](../adr/0023-servicios-faltantes-y-desviaciones.md)). Ver [Terratest](#p1-terratest-nocturno) |
 
 ## Pendientes: pasos para producir la evidencia
 
-P2 y P3 se ejecutaron el 2026-12-02 (UTC); P1 sigue pendiente. Los comandos son los del repositorio o de `gcloud` y deben revisarse con
+P1, P2 y P3 se ejecutaron el 2026-12-02 (UTC). Los comandos son los del repositorio o de `gcloud` y deben revisarse con
 `--help` antes de la corrida. Al terminar, llena el "Resultado" de cada sección y cambia el estado en las tablas.
 
 ### P1. Terratest nocturno
@@ -74,12 +74,26 @@ trabajo nuevo, no una corrida (runbook, sección 7).
 
 #### Resultado
 
-- Fecha y hora (UTC):
+- Fecha y hora (UTC): 2026-12-02, de 05:48 a 06:10 la corrida completa y de 06:25 a 06:37 la de `TestCloudSQL`.
 - Run id manual y enlace:
-- Run id programado y enlace:
-- Pruebas que pasan / fallan / omitidas:
-- Proyectos efímeros restantes:
+  - [46819750304](https://github.com/roccolpz/reto_banorte/actions/runs/46819750304), en `main`, con todas las pruebas salvo `TestProjectFactory`.
+  - [46824533220](https://github.com/roccolpz/reto_banorte/actions/runs/46824533220), solo `TestCloudSQL`, en la rama del PR #27.
+- Run id programado y enlace: ninguno. GitHub no lanzó la corrida de las 06:00 UTC del 2026-12-02, y después se
+  deshabilitó el workflow para ahorrar costos.
+- Pruebas que pasan / fallan / omitidas: 11 / 0 / 0 de las 12. Pasan `TestCloudSQL`, `TestComputeMIG`,
+  `TestFirewall`, `TestGKE`, `TestHybridConnectivity`, `TestKMS`, `TestNetworkHub`, `TestNetworkSpoke`,
+  `TestObservability`, `TestStorage` y `TestVPCSC`. `TestProjectFactory` no se corrió (ver observaciones).
+- Proyectos efímeros restantes: ninguno activo; los `acme-tt-*` quedan en `DELETE_REQUESTED` (GCP los purga en 30 días).
 - Observaciones:
+  - La cuenta de facturación admite 5 proyectos ligados (seed, common, dev, qa y prod). Para que el proyecto efímero
+    pudiera ligarse, qa se destruyó (3 raíces, 76 recursos) y se le quitó la facturación durante la prueba.
+    `TestProjectFactory` crea un segundo proyecto con facturación, así que no cabe en el laboratorio.
+  - En la corrida 46819750304, `TestCloudSQL` falló en el plan (`Invalid for_each argument` en `modules/kms`): el
+    fixture usaba el email de `google_project_service_identity`, que no se conoce hasta el apply. El PR #27 lo arma con
+    el número del proyecto y reintenta dos errores de propagación de proyectos recién creados (agente de servicio
+    inexistente y credenciales rechazadas por Service Networking). Con eso pasó en 46824533220.
+  - Corridas fallidas previas por preparación: 46814355524 (permiso de WIF aún sin propagar) y 46814544768 (límite
+    de proyectos ligados a la facturación).
 
 ### P2. Destroy de dev sin huérfanos
 
