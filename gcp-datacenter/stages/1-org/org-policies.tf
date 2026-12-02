@@ -32,6 +32,13 @@ resource "google_org_policy_policy" "boolean" {
   }
 }
 
+# Google las crea al crear la organización ("secure by default"), así que se importan en vez de crearse.
+import {
+  for_each = toset(["iam.automaticIamGrantsForDefaultServiceAccounts", "iam.disableServiceAccountKeyUpload"])
+  to       = google_org_policy_policy.boolean[each.key]
+  id       = "${local.org}/policies/${each.key}"
+}
+
 resource "google_org_policy_policy" "list_deny_all" {
   for_each = toset(local.list_deny_all_policies)
 
