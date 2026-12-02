@@ -1,6 +1,6 @@
 # Matriz de criterios de aceptación y metas medibles
 
-Una fila por cada criterio de aceptación y cada meta medible de la especificación del reto. Estado al 2026-12-01.
+Una fila por cada criterio de aceptación y cada meta medible de la especificación del reto. Estado al 2026-12-02 (UTC).
 Evidencia: los registros de esta carpeta, los ADR y los runbooks. Los números de línea son de la versión de esta rama.
 
 - **Cumplido**: hay una ejecución registrada que lo demuestra.
@@ -13,10 +13,10 @@ Evidencia: los registros de esta carpeta, los ADR y los runbooks. Los números d
 |---|---|---|---|---|
 | C1 | Despliegue desde cero (etapas 0 a 5) en una organización de prueba, sin errores ni pasos manuales fuera de la etapa 0 | Parcial | [despliegue-2026-11-25.md L12-L26](despliegue-2026-11-25.md#L12): workflow `apply` [45728751975](https://github.com/roccolpz/reto_banorte/actions/runs/45728751975), todos los jobs en verde, puerta de QA con PR #10 | El destroy previo fue solo de `5-workloads` ([L7](despliegue-2026-11-25.md#L7)); el registro no dice que las etapas 0 a 4 se hayan recreado. La etapa 0 se aplica a mano, como permite la especificación |
 | C2 | Un segundo `terraform plan` tras el apply reporta cero cambios en todas las etapas | Cumplido | [despliegue-2026-11-25.md L42-L46](despliegue-2026-11-25.md#L42): workflow `drift` [45734216348](https://github.com/roccolpz/reto_banorte/actions/runs/45734216348), 13 raíces con `No changes` | Ninguna |
-| C3 | `terraform destroy` en dev elimina todos los recursos sin dejar huérfanos | Parcial | [despliegue-2026-11-25.md L5-L10](despliegue-2026-11-25.md#L5): destroy de `5-workloads` en dev (16 recursos), qa y prod sin errores ni huérfanos; [destroy-dev.md](../runbooks/destroy-dev.md) | No hay registro del destroy de dev completo (`5-workloads`, `4-projects` y `3-networks`) ni de la verificación de huérfanos en todo el entorno. Ver [destroy de dev](#p2-destroy-de-dev-sin-huérfanos) |
+| C3 | `terraform destroy` en dev elimina todos los recursos sin dejar huérfanos | Cumplido | [Resultado de P2](#p2-destroy-de-dev-sin-huérfanos): destroy de `5-workloads`, `4-projects` y `3-networks` en dev (76 recursos), estado vacío en las tres raíces y sin huérfanos; recreación y `drift` [46791802341](https://github.com/roccolpz/reto_banorte/actions/runs/46791802341) en verde | La conexión de PSA se quitó del estado con `terraform state rm`, porque GCP la retiene tras borrar Cloud SQL. El PR #25 lo resuelve con `deletion_policy = "ABANDON"` en `network-spoke` |
 | C4 | El pipeline bloquea un PR que viola una política (por ejemplo, bucket público) | Cumplido | [despliegue-2026-11-25.md L63-L80](despliegue-2026-11-25.md#L63): PR #12, `ci` [45736156445](https://github.com/roccolpz/reto_banorte/actions/runs/45736156445), checkov y conftest fallan, estado `BLOCKED` | Ninguna. El PR #12 quedó cerrado sin fusionar, como se planeó |
 | C5 | Una VM en prod alcanza un host on-premises por IP privada y resuelve su DNS | Cumplido | [despliegue-2026-11-25.md L48-L61](despliegue-2026-11-25.md#L48): `tests/e2e/connectivity.sh` con ping, HTTP y DNS `app.corp.acme.internal` en OK | El on-prem es una VPC simulada ([ADR 0005-e](../adr/0005-e-onprem-simulado-ha-vpn.md)), no un sitio físico |
-| C6 | Security Command Center no muestra hallazgos críticos ni altos | Parcial | [scc-2026-11-24.md L35-L51](scc-2026-11-24.md#L35): 0 críticos y 9 altos (`GKE_SECURITY_BULLETIN`, `PATCH_UNAVAILABLE`), riesgo aceptado y documentado | La especificación pide cero altos; quedan 9 altos sin parche de Google. El auto-upgrade del canal `REGULAR` los cierra cuando exista el parche. Los documentos del equipo lo describen como "críticos o altos (o documentados)" ([scc L3](scc-2026-11-24.md#L3), [ADR 0001 L32](../adr/0001-alcance-entrega.md#L32)) |
+| C6 | Security Command Center no muestra hallazgos críticos ni altos | Parcial | [scc-2026-11-24.md L35-L51](scc-2026-11-24.md#L35): 0 críticos y 9 altos (`GKE_SECURITY_BULLETIN`, `PATCH_UNAVAILABLE`), riesgo aceptado y documentado | La especificación pide cero altos. El 2026-12-02 hay 0 críticos y 12 altos activos, todos `GKE_SECURITY_BULLETIN` sin parche de Google. El auto-upgrade del canal `REGULAR` los cierra cuando exista el parche. Los documentos del equipo lo describen como "críticos o altos (o documentados)" ([scc L3](scc-2026-11-24.md#L3), [ADR 0001 L32](../adr/0001-alcance-entrega.md#L32)) |
 | C7 | El simulacro de DR restaura Cloud SQL y una carga de GKE en us-east4 dentro del RTO | Cumplido | [simulacro-dr-2026-11-25.md L6-L37](simulacro-dr-2026-11-25.md#L6): promoción de Cloud SQL en 57 s, pod `hello` en `us-east4-a`, RTO de reloj 39 min (meta 4 h) | La "carga" fue una aplicación de ejemplo. La base se recreó después y se perdieron sus datos de demostración ([L49-L74](simulacro-dr-2026-11-25.md#L49)) |
 | C8 | Cada módulo tiene README, ejemplo funcional y al menos una prueba automatizada | Cumplido | Los 16 módulos de [`modules/`](../../modules/) tienen `README.md`, `examples/` y `tests/*.tftest.hcl`; el job `module-tests` de `ci.yml` corre `terraform test` en cada PR ([tests/README.md L8-L13](../../tests/README.md#L8)) | El ejemplo se valida con `init` y `validate` ([validate-all.sh](../../scripts/validate-all.sh)), no se aplica. La integración real está en [Terratest](#p1-terratest-nocturno) y está pendiente |
 
@@ -25,11 +25,11 @@ Evidencia: los registros de esta carpeta, los ADR y los runbooks. Los números d
 | # | Meta | Estado | Evidencia | Brecha |
 |---|---|---|---|---|
 | G1 | Desplegar la plataforma completa desde cero en menos de 90 minutos con un solo pipeline | Parcial | [despliegue-2026-11-25.md L12-L26](despliegue-2026-11-25.md#L12): 45 min (00:26:31 a 01:11:48 UTC), incluida la espera de aprobaciones de `prod`; run [45728751975](https://github.com/roccolpz/reto_banorte/actions/runs/45728751975) | Misma brecha que C1: solo `5-workloads` partió de cero. `5-workloads` en los tres entornos tomó unos 12 min cada uno; el resto, menos de 1 min por raíz |
-| G2 | Cero recursos creados manualmente en producción, verificado con Cloud Asset Inventory | Pendiente | Hay drift diario ([`drift.yml`](../../../.github/workflows/drift.yml), 12:00 UTC) y roles de solo lectura para humanos ([ADR 0009-g](../adr/0009-g-acceso-humano-y-break-glass.md)), pero ninguno consulta Cloud Asset Inventory | El drift solo ve lo que Terraform administra, no recursos creados fuera. Ver [Asset Inventory](#p3-recursos-manuales-en-prod-con-cloud-asset-inventory) |
+| G2 | Cero recursos creados manualmente en producción, verificado con Cloud Asset Inventory | Cumplido | [Resultado de P3](#p3-recursos-manuales-en-prod-con-cloud-asset-inventory): 1,328 recursos en la carpeta de prod; los 76 que no están en ningún estado los crea Google; `drift` [46786572716](https://github.com/roccolpz/reto_banorte/actions/runs/46786572716) en verde | Es una revisión puntual, no continua. Las escrituras de personas en 30 días son del administrador en operaciones documentadas (despliegue, simulacro de DR y apagado) |
 | G3a | Disponibilidad de 99.9 % para cargas críticas | Parcial | Diseño: Cloud SQL en HA regional, MIG con autocuración, HA VPN con 2 túneles ([ADR 0015-j](../adr/0015-j-gke-y-vm.md)) | No hay medición de disponibilidad (el laboratorio dura días). En el laboratorio GKE es zonal (`regional = false`, [lab.tfvars](../../stages/5-workloads/envs/prod/lab.tfvars)) y Google da 99.5 % al plano de control zonal. El uptime check no se crea sin `uptime_check_host` ([ADR 0019-i](../adr/0019-i-desviaciones-cargas.md)) |
 | G3b | RPO ≤ 15 min | Cumplido | [simulacro-dr-2026-11-25.md L10](simulacro-dr-2026-11-25.md#L10): `replica_lag` en 0 los 10 min previos a promover, RPO 0 s | Medido sin carga de escritura real |
 | G3c | RTO ≤ 4 h | Cumplido | [simulacro-dr-2026-11-25.md L13-L16](simulacro-dr-2026-11-25.md#L13): 39 min de reloj; unos 2 min técnicos sin el defecto de firma de imágenes | Ninguna |
-| G4 | Cumplir el CIS Google Cloud Foundations Benchmark sin hallazgos críticos en SCC | Cumplido | [scc-2026-11-24.md L13 y L37](scc-2026-11-24.md#L13): 0 críticos en las dos revisiones | No se guardó el reporte de cumplimiento CIS de SCC; la activación es nivel Standard ([bootstrap-first-apply.md L99-L102](../runbooks/bootstrap-first-apply.md#L99)). La imagen del MIG no tiene el perfil CIS ([ADR 0018-i](../adr/0018-i-imagen-endurecida-mig.md)) |
+| G4 | Cumplir el CIS Google Cloud Foundations Benchmark sin hallazgos críticos en SCC | Cumplido | [scc-2026-11-24.md L13 y L37](scc-2026-11-24.md#L13): 0 críticos en las dos revisiones | El framework CIS de Compliance Manager requiere SCC Premium o Enterprise, y la activación es nivel Standard ([bootstrap-first-apply.md L99-L102](../runbooks/bootstrap-first-apply.md#L99)). El reporte disponible es Security Essentials (2026-12-02): 43 de 44 controles (98 %); falla solo "Enable OS Login for All Instances at Project Level", que cubre la org policy `compute.requireOsLogin` ([ADR 0025](../adr/0025-revision-iam-y-hub-spoke.md)). La imagen del MIG no tiene el perfil CIS ([ADR 0018-i](../adr/0018-i-imagen-endurecida-mig.md)) |
 
 ## Prueba adicional de la estrategia de pruebas
 
@@ -39,7 +39,7 @@ Evidencia: los registros de esta carpeta, los ADR y los runbooks. Los números d
 
 ## Pendientes: pasos para producir la evidencia
 
-Ninguno de estos pasos se ha ejecutado. Los comandos son los del repositorio o de `gcloud` y deben revisarse con
+P2 y P3 se ejecutaron el 2026-12-02 (UTC); P1 sigue pendiente. Los comandos son los del repositorio o de `gcloud` y deben revisarse con
 `--help` antes de la corrida. Al terminar, llena el "Resultado" de cada sección y cambia el estado en las tablas.
 
 ### P1. Terratest nocturno
@@ -116,12 +116,21 @@ Cierra: C3. Runbook: [destroy-dev.md](../runbooks/destroy-dev.md). Solo dev; nun
 
 #### Resultado
 
-- Fecha y hora (UTC):
-- Duración de cada destroy (5, 4, 3):
-- Recursos antes / después:
-- Huérfanos encontrados:
-- Estado de Terraform vacío en las tres raíces (sí/no):
+- Fecha y hora (UTC): 2026-12-02, de 01:29:45 a 01:46:11 el destroy; recreación terminada cerca de 02:00. El workflow
+  `apply` estuvo deshabilitado durante toda la prueba.
+- Duración de cada destroy (5, 4, 3): `5-workloads` 600 s (16 recursos), `4-projects` 31 s (37 recursos),
+  `3-networks` 69 s más 155 s en el segundo intento (23 recursos).
+- Recursos antes / después: 692 en Cloud Asset Inventory antes (la mayoría objetos de Kubernetes). Después solo quedan
+  el proyecto, sus APIs, la SA default de Compute y los sinks y buckets `_Default` y `_Required`, que GCP crea con el
+  proyecto (el proyecto es de `1-org`). Asset Inventory tardó en reflejar el borrado; `gcloud` confirmó que no existen.
+- Huérfanos encontrados: ninguno.
+- Estado de Terraform vacío en las tres raíces (sí/no): sí.
 - Observaciones:
+  - El primer destroy de `3-networks` falló en `google_service_networking_connection.psa` ("Producer services ... are
+    still using this connection"), una retención de GCP tras borrar Cloud SQL. Se quitó del estado con
+    `terraform state rm` y el segundo intento terminó. El PR #25 agrega `deletion_policy = "ABANDON"`.
+  - Recreación local en orden 3, 4, 5: 73 s, 56 s y 729 s, con 23, 37 y 16 recursos. El `drift`
+    [46791802341](https://github.com/roccolpz/reto_banorte/actions/runs/46791802341) quedó en verde en las 14 raíces.
 
 ### P3. Recursos manuales en prod con Cloud Asset Inventory
 
@@ -168,13 +177,23 @@ Limitación: el paso 3 depende de las etiquetas y el paso 4 de que el nombre coi
 
 #### Resultado
 
-- Fecha y hora (UTC):
-- Recursos en la carpeta de prod:
-- Sin etiqueta `managed_by` y clasificación (sin etiqueta posible / de Google / manual):
-- Recursos fuera del estado de Terraform:
-- Escrituras de personas en 30 días:
-- Run id del último `drift` en verde:
-- Conclusión (cero manuales: sí/no):
+- Fecha y hora (UTC): 2026-12-02. Carpeta `folders/37054413410`; consulta desde `acme-bootstrap-seed-346e`.
+- Recursos en la carpeta de prod: 1,328. De ellos, 1,162 son objetos de Kubernetes que crea y administra GKE, y 31
+  tienen `managed_by=terraform`.
+- Sin etiqueta `managed_by` y clasificación (sin etiqueta posible / de Google / manual): 137 recursos de GCP sin
+  etiqueta. 61 están en algún estado de Terraform (no admiten etiquetas o el proveedor no las pone); 76 son de Google;
+  0 manuales.
+- Recursos fuera del estado de Terraform: 76, todos creados por Google o derivados: APIs habilitadas como dependencia
+  (21), rutas de subred y de peering (14), `InstanceSettings` por zona (7), sinks y buckets `_Default` y `_Required`
+  (12), firewalls de GKE (4), IP automáticas de Cloud NAT (2), Service Directory del PSC de GKE (4), SOA y NS (2),
+  respaldos automáticos de Cloud SQL (2) y otros 8 (disco de VM del MIG, SA default de Compute, lien de Shared VPC,
+  revisión del plan de respaldo, etc.).
+- Escrituras de personas en 30 días: 283 eventos, todos de la cuenta de administrador, del 2026-11-23 al 2026-11-27:
+  despliegue desde cero, simulacro de DR y apagado para ahorrar costos. El filtro del paso 5 también devuelve
+  identidades internas de Kubernetes (`system:*`), que no son personas.
+- Run id del último `drift` en verde: [46786572716](https://github.com/roccolpz/reto_banorte/actions/runs/46786572716),
+  14 raíces sin diferencias.
+- Conclusión (cero manuales: sí/no): sí.
 
 ## Concesiones de laboratorio
 
