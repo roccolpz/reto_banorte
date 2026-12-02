@@ -1,6 +1,8 @@
 .DS_Store
 **/ .DS_Store
-
+.claude
+.scratch
+CLAUDE.md
 # Local .terraform directories
 .terraform/
 
@@ -50,3 +52,4 @@ terraform.rc
 # Planes guardados de terraform plan -out
 tfplan
 *.tfplan
+

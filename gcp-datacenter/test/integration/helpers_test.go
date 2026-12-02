@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gruntwork-io/terratest/modules/random"
 	"github.com/gruntwork-io/terratest/modules/terraform"
@@ -47,11 +48,16 @@ func options(t *testing.T, fixture string, extra map[string]interface{}) *terraf
 	for k, v := range extra {
 		vars[k] = v
 	}
-	return terraform.WithDefaultRetryableErrors(t, &terraform.Options{
+	opts := terraform.WithDefaultRetryableErrors(t, &terraform.Options{
 		TerraformDir: filepath.Join("..", "fixtures", fixture),
 		Vars:         vars,
 		NoColor:      true,
 	})
+	// En un proyecto recién creado, los agentes de servicio y Service Networking tardan en propagarse.
+	opts.RetryableTerraformErrors[".*Service account .* does not exist.*"] = "agente de servicio aún no propagado"
+	opts.RetryableTerraformErrors[".*Request had invalid authentication credentials.*"] = "Service Networking aún no propagado"
+	opts.TimeBetweenRetries = 30 * time.Second
+	return opts
 }
 
 // applyIdempotent aplica el fixture, exige un segundo plan sin cambios y registra el destroy.
