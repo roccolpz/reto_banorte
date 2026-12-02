@@ -13,6 +13,15 @@ mock_provider "google" {
   }
 }
 
+# Las dos org policies que se importan (org-policies.tf) no se pueden importar del proveedor simulado.
+override_resource {
+  target = google_org_policy_policy.boolean["iam.automaticIamGrantsForDefaultServiceAccounts"]
+}
+
+override_resource {
+  target = google_org_policy_policy.boolean["iam.disableServiceAccountKeyUpload"]
+}
+
 override_data {
   target = data.terraform_remote_state.bootstrap
   values = {
