@@ -7,6 +7,11 @@ locals {
     "storage.publicAccessPrevention",
     "sql.restrictPublicIp",
     "compute.skipDefaultNetworkCreation",
+    # Revisión de mínimo privilegio (ADR 0025): sin Editor automático para la SA default de Compute, sin subir
+    # llaves de SA y OS Login obligatorio en todas las VM.
+    "iam.automaticIamGrantsForDefaultServiceAccounts",
+    "iam.disableServiceAccountKeyUpload",
+    "compute.requireOsLogin",
   ]
 
   list_deny_all_policies = [

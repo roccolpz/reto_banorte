@@ -68,8 +68,11 @@ run "crea_una_sa_por_etapa_y_limita_prod_al_environment_prod" {
   }
 
   assert {
-    condition     = endswith(google_service_account_iam_member.wif["5-workloads-dev"].member, "/attribute.repository/roccolpz/reto_banorte")
-    error_message = "Las SA que no son de prod se impersonan desde el repositorio autorizado."
+    condition = alltrue([
+      for k in ["3-networks-dev", "4-projects-qa", "5-workloads-dev"] :
+      endswith(google_service_account_iam_member.wif[k].member, "/attribute.main/true")
+    ])
+    error_message = "Las SA de etapa de dev y qa solo se impersonan desde main (ADR 0025)."
   }
 
   assert {
