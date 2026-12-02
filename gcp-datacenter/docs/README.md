@@ -162,3 +162,4 @@ Detalle de las capas de prueba: [tests/README.md](../tests/README.md).
 - [ADR 0006-e: VPC Service Controls en dry-run](adr/0006-e-vpc-sc-dry-run.md)
 - [ADR 0023: servicios que faltaban y desviaciones por costo](adr/0023-servicios-faltantes-y-desviaciones.md)
 - [ADR 0024: versionado de módulos con tags](adr/0024-versionado-de-modulos-con-tags.md)
+- [ADR 0025: revisión de mínimo privilegio y hub-and-spoke](adr/0025-revision-iam-y-hub-spoke.md)
